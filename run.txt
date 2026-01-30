@@ -1,0 +1,44 @@
+sleepedf-78预处理
+python /root/autodl-tmp/AttnSleep-main/prepare_datasets/prepare_physionet.py --data_dir /root/autodl-tmp/data/sleepedf/sleep-cassette --output_dir /root/autodl-tmp/AttnSleep-main/output/78 --select_ch "EEG Fpz-Cz"
+sleepedf-78-eeg-eog预处理
+python /root/autodl-tmp/AttnSleep-main/prepare_datasets/prepare_physionet_eeg_eog.py \
+        --data_dir /root/autodl-tmp/data/sleepedf/sleep-cassette \
+        --output_dir /root/autodl-tmp/AttnSleep-main/output/78-eeg2-eog \
+        --select_ch "EEG Fpz-Cz" "EEG Pz-Oz" "EOG horizontal"
+sleepedf-78-eeg-eog_2预处理
+python /root/autodl-tmp/AttnSleep-main/prepare_datasets/prepare_physionet_eeg_eog_2.py \
+        --data_dir /root/autodl-tmp/data/sleepedf/sleep-cassette \
+        --output_dir /root/autodl-tmp/AttnSleep-main/output/78-eeg-eog_2\
+        --select_ch "EEG Fpz-Cz" "EOG horizontal"
+
+训练 78
+for fold in {0..19}; do
+    echo "=== 开始训练第 ${fold} 折 ==="
+    python /root/autodl-tmp/AttnSleep-main/train_Kfold_CV.py \
+        -c /root/autodl-tmp/AttnSleep-main/config.json \
+        -d "0" \
+        -f $fold \
+        -da /root/autodl-tmp/AttnSleep-main/output/78-eeg2-eog
+    echo "=== 第 ${fold} 折训练完成 ==="
+done
+跑一折
+for fold in {0..0}; do
+    echo "=== 开始训练第 ${fold} 折 ==="
+    python /root/autodl-tmp/AttnSleep-main/train_Kfold_CV.py \
+        -c /root/autodl-tmp/AttnSleep-main/config.json \
+        -d "0" \
+        -f $fold \
+        -da /root/autodl-tmp/AttnSleep-main/output/20-eeg2-eog
+    echo "=== 第 ${fold} 折训练完成 ==="
+done
+
+训练 20
+for fold in {0..19}; do
+    echo "=== 开始训练第 ${fold} 折 ==="
+    python /root/autodl-tmp/AttnSleep-main/train_Kfold_CV.py \
+        -c /root/autodl-tmp/AttnSleep-main/config.json \
+        -d "0" \
+        -f $fold \
+        -da /root/autodl-tmp/AttnSleep-main/output/20-eeg-eog
+    echo "=== 第 ${fold} 折训练完成 ==="
+done
